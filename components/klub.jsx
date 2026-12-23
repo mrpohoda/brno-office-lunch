@@ -47,6 +47,17 @@ async function getResult() {
   return result;
 }
 
+// Když web cenu týdenní speciality nedá do .special-price, zůstane viset na konci
+// názvu („… pita chléb (lepek, laktóza) za 200 Kč“). Odděl ji, ať se vysází jako cena.
+// Běží nad výsledkem, ne nad parserem, aby se spravila i data už uložená v denní cache.
+export function splitTrailingPrice(name, price) {
+    if (price || !name) return { name, price };
+    const m = name.match(/^(.*?)[\s·,;–—-]*\bza\s+(\d{2,4})\s*(?:,-|,–|\.-)?\s*(?:Kč|CZK)?\.?$/i)
+        || name.match(/^(.*?)[\s·–—-]+(\d{2,4})\s*(?:,-|,–|\.-|Kč|CZK)\.?$/i);
+    if (!m) return { name, price };
+    return { name: m[1].trim().replace(/[·,;–—-]+$/, '').trim(), price: m[2] };
+}
+
 export async function Klub() {
   let result
   try {
@@ -60,11 +71,14 @@ export async function Klub() {
   return (
       <RestaurantCard name="Klub cestovatelů" restaurantKey="klub" phone="774 048 589" url="https://www.klubcestovatelubrno.cz/denni-menu/">
           {result.polevka && <Soup>{result.polevka}</Soup>}
-          {result.tydenNazev && (
-            <MenuSection title="Týdenní nabídka" special>
-              <Dish name={result.tydenNazev} price={result.tydenCena} />
-            </MenuSection>
-          )}
+          {result.tydenNazev && (() => {
+            const tyden = splitTrailingPrice(result.tydenNazev, result.tydenCena)
+            return (
+              <MenuSection title="Týdenní nabídka" special>
+                <Dish name={tyden.name} price={tyden.price} />
+              </MenuSection>
+            )
+          })()}
           <MenuSection>
             {result.dishes.map((dish, i) => (
               <Dish key={i} name={dish} price={['149,-', '154,-', '159,-'][i] ?? ''} />
