@@ -8,7 +8,6 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^0.78.0",
     "axios": "1.8.3",
-    "bootstrap": "5.3.3",
     "cheerio": "1.0.0",
     "iconv-lite": "0.6.3",
     "ioredis": "^5.10.0",

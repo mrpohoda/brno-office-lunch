@@ -1,0 +1,886 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Co dnes na oběd? · Brno office lunch — náhled redesignu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..900&family=Fraunces:opsz,wght@9..144,100..900&display=swap" rel="stylesheet">
+<style>
+/* V reálné aplikaci fonty dodává next/font (proměnné --font-*-loaded); tady je načítá Google Fonts. */
+:root { --font-display-loaded: 'Fraunces'; --font-body-loaded: 'Figtree'; }
+
+/* ===== styles/globals.css — beze změny zkopírováno z aplikace ===== */
+/* ==========================================================================
+   Brno office lunch — „Denní lístek“
+   Tištěný jídelní lístek: krémový papír, inkoust, tvrdé stíny v barvě
+   restaurace, patkové písmo pro názvy a tabulkové číslice pro ceny.
+   Tmavý režim = křídová tabule (prefers-color-scheme).
+   ========================================================================== */
+
+:root {
+  color-scheme: light dark;
+
+  --font-display: var(--font-display-loaded), Georgia, 'Times New Roman', serif;
+  --font-body: var(--font-body-loaded), system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --bg: #f3ede0;
+  --dots: rgba(34, 28, 21, 0.09);
+  --surface: #fffdf7;
+  --ink: #221c15;
+  --ink-2: #5d5346;
+  --ink-3: #85796a;
+  --edge: #221c15;
+  --line: #e4dac6;
+  --line-strong: #cdbfa4;
+  --chip: #efe7d6;
+  --brand: #c4391d;
+  --on-brand: #ffffff;
+  --soup-bg: #fbeecf;
+  --soup-edge: #e2c987;
+  --soup-ink: #6b4a08;
+  --focus: #1b5fd1;
+  --skeleton: #ebe3d1;
+  --skeleton-hi: #f7f2e6;
+
+  --accent: var(--ink-2);
+  --on-accent: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14120e;
+    --dots: rgba(241, 234, 220, 0.07);
+    --surface: #1d1a15;
+    --ink: #f2ebdd;
+    --ink-2: #bdb2a0;
+    --ink-3: #8f8574;
+    --edge: #f2ebdd;
+    --line: #322d24;
+    --line-strong: #4a4336;
+    --chip: #2c271f;
+    --brand: #ef6a4c;
+    --on-brand: #14120e;
+    --soup-bg: #2e2612;
+    --soup-edge: #6b5620;
+    --soup-ink: #f0cf80;
+    --focus: #8db6ff;
+    --skeleton: #29241c;
+    --skeleton-hi: #3a3328;
+
+    --accent: var(--ink-2);
+    --on-accent: #14120e;
+  }
+}
+
+/* Akcenty restaurací (světlý režim) */
+[data-accent='racek']         { --accent: #c4391d; }
+[data-accent='opice']         { --accent: #2c5ea8; }
+[data-accent='klub']          { --accent: #2a7a50; }
+[data-accent='camel']         { --accent: #96620d; }
+[data-accent='padthai']       { --accent: #167f86; }
+[data-accent='nepal']         { --accent: #8c3a7c; }
+[data-accent='stary-vietnam'] { --accent: #66741a; }
+[data-accent='novy-vietnam']  { --accent: #b8456b; }
+[data-accent='kuchynka']      { --accent: #5a5f8f; }
+
+/* Akcenty restaurací (tmavý režim) */
+@media (prefers-color-scheme: dark) {
+  [data-accent='racek']         { --accent: #ff7a5c; }
+  [data-accent='opice']         { --accent: #7ea9f2; }
+  [data-accent='klub']          { --accent: #5fcf93; }
+  [data-accent='camel']         { --accent: #e8b24f; }
+  [data-accent='padthai']       { --accent: #4ccfd6; }
+  [data-accent='nepal']         { --accent: #db8fcb; }
+  [data-accent='stary-vietnam'] { --accent: #b9c85a; }
+  [data-accent='novy-vietnam']  { --accent: #f28cac; }
+  [data-accent='kuchynka']      { --accent: #a6abee; }
+}
+
+/* ---------- Základ ---------- */
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--dots) 1px, transparent 1px);
+  background-size: 22px 22px;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+a { color: inherit; }
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.page {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 clamp(1rem, 4vw, 2rem) 3rem;
+}
+
+/* ---------- Záhlaví s dnešním datem ---------- */
+
+.masthead {
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 3vw, 1.75rem);
+  padding: clamp(1.5rem, 5vw, 2.75rem) 0 clamp(1.25rem, 3vw, 1.75rem);
+  margin-bottom: clamp(1.5rem, 4vw, 2.25rem);
+  border-bottom: 2px solid var(--edge);
+}
+
+.datetile {
+  flex: none;
+  width: clamp(5.25rem, 18vw, 6.5rem);
+  text-align: center;
+  background: var(--surface);
+  border: 2px solid var(--edge);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 5px 5px 0 var(--brand);
+  transform: rotate(-3deg);
+}
+
+.datetile__month {
+  display: block;
+  padding: 0.4rem 0 0.35rem;
+  background: var(--brand);
+  color: var(--on-brand);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.datetile__day {
+  display: block;
+  padding: 0.15rem 0 0.35rem;
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, 9vw, 3.4rem);
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: lining-nums;
+}
+
+.masthead__text { min-width: 0; }
+
+.kicker {
+  margin: 0 0 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--brand);
+}
+
+.masthead__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 9vw, 4.5rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variation-settings: 'opsz' 144;
+}
+
+.masthead__date {
+  margin: 0.55rem 0 0;
+  font-size: clamp(1rem, 3.2vw, 1.25rem);
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+/* ---------- Mřížka karet ---------- */
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.75rem;
+  align-items: start;
+  /* místo pro tvrdé stíny karet */
+  padding: 0 6px 6px 0;
+}
+
+@media (min-width: 720px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 1.75rem; }
+}
+
+@media (min-width: 1120px) {
+  .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* ---------- Karta restaurace ---------- */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--surface);
+  border: 1.5px solid var(--edge);
+  border-radius: 14px;
+  box-shadow: 5px 5px 0 var(--accent);
+  overflow: hidden;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+/* Hlasuju pro tuto restauraci → karta se „zvedne“ */
+.card:has(.chip--me) {
+  transform: translate(-2px, -2px);
+  box-shadow: 8px 8px 0 var(--accent);
+  background: color-mix(in srgb, var(--accent) 6%, var(--surface));
+}
+
+.card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.2rem 1rem;
+  padding: 0.95rem 1.15rem 0.8rem;
+  background: color-mix(in srgb, var(--accent) 13%, var(--surface));
+  border-bottom: 1.5px solid var(--edge);
+}
+
+.card__name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  font-variation-settings: 'opsz' 72;
+}
+
+.card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.1rem 0.9rem;
+  font-size: 0.8125rem;
+  color: var(--ink-2);
+}
+
+.card__meta a {
+  display: inline-block;
+  padding: 0.2rem 0;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.card__meta a:hover { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+
+.card__updated {
+  font-size: 0.75rem;
+  color: var(--ink-3);
+}
+
+.card__body {
+  flex: 1;
+  padding: 1rem 1.15rem 1.1rem;
+}
+
+.card__foot {
+  padding: 0.8rem 1.15rem 1rem;
+  border-top: 1.5px dashed var(--line-strong);
+}
+
+/* ---------- Menu: polévka, jídla, ceny ---------- */
+
+.soup {
+  display: flex;
+  align-items: baseline;
+  gap: 0.65rem;
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.8rem;
+  background: var(--soup-bg);
+  border: 1px dashed var(--soup-edge);
+  border-radius: 10px;
+}
+
+.soup__label {
+  flex: none;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--soup-ink);
+}
+
+.soup__name { font-style: italic; font-family: var(--font-display); font-size: 1.02rem; }
+
+.menu-section + .menu-section,
+.soup + .menu-section { margin-top: 0; }
+
+.menu-section--special {
+  margin-bottom: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.menu-section__title {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 0.6rem;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.menu-section__title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+.dishes {
+  display: grid;
+  gap: 0.8rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dish__row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+}
+
+.dish__name {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.dish__leader {
+  flex: 1 1 0.75rem;
+  min-width: 0.75rem;
+  height: 0;
+  align-self: baseline;
+  border-bottom: 2px dotted var(--line-strong);
+  transform: translateY(-0.2em);
+}
+
+.dish__price {
+  flex: none;
+  font-size: 1.0625rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums lining-nums;
+  white-space: nowrap;
+}
+
+.dish__desc {
+  margin: 0.15rem 0 0;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+
+/* ---------- Stavy karty: načítání, chyba, bez online menu ---------- */
+
+.card--loading { box-shadow: 5px 5px 0 var(--line-strong); }
+.card--loading .card__head { background: transparent; }
+
+.skeleton {
+  display: block;
+  height: 0.9rem;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--skeleton) 0%, var(--skeleton-hi) 50%, var(--skeleton) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+.skeleton--title { width: 55%; height: 1.5rem; }
+.skeleton--soup { height: 2.4rem; border-radius: 10px; margin-bottom: 1rem; }
+.skeleton-line { display: flex; gap: 1rem; margin-bottom: 0.85rem; }
+.skeleton-line .skeleton:first-child { flex: 1; }
+.skeleton-line .skeleton:last-child { width: 3.5rem; }
+
+@keyframes shimmer {
+  from { background-position: 100% 0; }
+  to   { background-position: -100% 0; }
+}
+
+.card--error {
+  background: transparent;
+  border-style: dashed;
+  box-shadow: none;
+}
+
+.card--error .card__head { background: transparent; border-bottom-style: dashed; }
+.card--error .card__name { color: var(--ink-2); }
+
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 0.95rem;
+}
+
+.notice__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  border: 1.5px solid var(--ink-3);
+  font-size: 0.8rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--ink-2);
+}
+
+.card--simple { background: color-mix(in srgb, var(--ink) 2%, var(--surface)); }
+.card--simple .card__head { background: color-mix(in srgb, var(--accent) 8%, var(--surface)); }
+.card--simple .card__body { padding-bottom: 0.9rem; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.85rem; }
+
+/* ---------- Tlačítka a formuláře ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 2.5rem;
+  padding: 0 1rem;
+  border: 1.5px solid var(--edge);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease, transform 0.12s ease;
+}
+
+.btn:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: 0.5; cursor: progress; }
+
+.btn--solid { background: var(--edge); color: var(--surface); }
+.btn--solid:hover { background: var(--accent); }
+
+.link-button {
+  padding: 0.4rem 0;
+  border: 0;
+  background: none;
+  color: var(--ink-3);
+  font: inherit;
+  font-size: 0.8125rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.link-button:hover { color: var(--ink); }
+
+.input {
+  min-width: 0;
+  min-height: 2.5rem;
+  padding: 0 0.85rem;
+  border: 1.5px solid var(--edge);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem; /* 16 px — iOS při fokusu nezoomuje */
+}
+
+.input::placeholder { color: var(--ink-3); }
+
+.field-help { margin: 0 0 0.6rem; font-size: 0.875rem; color: var(--ink-2); }
+
+.inline-form { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.inline-form .input { flex: 1 1 10rem; }
+
+.camel-footer { margin-top: 0.75rem; }
+
+/* ---------- Hlasování „Chci jít“ ---------- */
+
+.vote {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.vote__head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.vote__count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.35rem;
+  height: 1.35rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.72rem;
+  letter-spacing: 0;
+}
+
+.vote__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.45rem;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 1.9rem;
+  padding: 0 0.7rem;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  background: var(--chip);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+button.chip { cursor: pointer; }
+
+.chip--me {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.chip--me:hover { filter: brightness(1.08); }
+.chip--me:disabled { opacity: 0.6; cursor: progress; }
+.chip__x { opacity: 0.7; font-weight: 700; }
+.chip--me:hover .chip__x { opacity: 1; }
+
+.vote__empty { font-size: 0.875rem; color: var(--ink-3); }
+
+.vote__as {
+  padding: 0.4rem 0;
+  border: 0;
+  background: none;
+  color: var(--ink-3);
+  font: inherit;
+  font-size: 0.8125rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.vote__as:hover { color: var(--ink); }
+
+.vote__form { display: flex; gap: 0.4rem; align-items: center; flex-wrap: wrap; }
+.vote__form .input { flex: 1 1 8rem; max-width: 14rem; }
+
+/* ---------- Patička ---------- */
+
+.footer {
+  margin-top: 2.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line-strong);
+  font-size: 0.8125rem;
+  color: var(--ink-3);
+}
+
+/* ---------- Mobil (≈ 390 px) ---------- */
+
+@media (max-width: 480px) {
+  .masthead { gap: 1rem; }
+  .card__name { font-size: 1.4rem; }
+  .card__head, .card__body, .card__foot { padding-left: 1rem; padding-right: 1rem; }
+  .btn { min-height: 2.75rem; }
+  .input { min-height: 2.75rem; }
+  .chip { min-height: 2.1rem; }
+  .card__meta a { padding: 0.35rem 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* ===== konec styles/globals.css ===== */
+
+/* ===== Jen pro náhled (není součástí aplikace) ===== */
+.preview-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 2rem; padding: 0.75rem 1rem; border: 1.5px dashed var(--line-strong); border-radius: 12px; font-size: 0.8125rem; color: var(--ink-2); }
+.preview-bar strong { font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; font-size: 0.68rem; color: var(--ink-3); margin-right: 0.25rem; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div id="masthead"></div>
+  <main class="grid" id="grid"><noscript><p>Náhled vyžaduje JavaScript (vykresluje ukázková data stejným markupem jako aplikace).</p></noscript></main>
+  <footer class="footer">
+    Menu se automaticky stahují z webů restaurací a mohou obsahovat chyby — v případě pochybností zavolej.
+  </footer>
+  <div class="preview-bar" role="group" aria-label="Ovládání náhledu">
+    <strong>Náhled</strong>
+    <button class="btn" type="button" id="pv-loading">Zobrazit stav načítání</button>
+    <button class="btn" type="button" id="pv-anon">Přepnout na „nepřihlášeného“ (zeptá se na jméno)</button>
+    <span id="pv-me"></span>
+  </div>
+</div>
+
+<script>
+/* Šablony níže zrcadlí React komponenty z aplikace (components/*.jsx) 1:1 — stejné třídy a struktura. */
+(function () {
+  var TZ = 'Europe/Prague';
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function part(d, o) { o.timeZone = TZ; return new Intl.DateTimeFormat('cs-CZ', o).format(d); }
+
+  /* ---------- Masthead ---------- */
+  function masthead() {
+    var now = new Date();
+    var weekday = part(now, {weekday: 'long'}); weekday = weekday.charAt(0).toUpperCase() + weekday.slice(1);
+    var day = part(now, {day: 'numeric'}).replace('.', '');
+    var month = part(now, {month: 'long'});
+    var dayMonth = part(now, {day: 'numeric', month: 'long'});
+    var year = part(now, {year: 'numeric'});
+    var iso = new Intl.DateTimeFormat('en-CA', {timeZone: TZ}).format(now);
+    return '<header class="masthead">' +
+      '<time class="datetile" datetime="' + iso + '" aria-hidden="true"><span class="datetile__month">' + month + '</span><span class="datetile__day">' + day + '</span></time>' +
+      '<div class="masthead__text"><p class="kicker">Co dnes na oběd?</p><h1 class="masthead__title">' + weekday + '</h1>' +
+      '<p class="masthead__date"><time datetime="' + iso + '">' + dayMonth + ' ' + year + '</time> · denní menu v okolí kanceláře</p></div></header>';
+  }
+
+  /* ---------- Sdílené části karty (components/restaurant-card.jsx) ---------- */
+  function formatPrice(price) {
+    if (price === undefined || price === null) return '';
+    var text = String(price).trim();
+    var m = text.match(/^(\d+)\s*(?:,-|,–|\.-|,-\s*Kč|Kč)?$/i);
+    return m ? m[1] + '\u00a0Kč' : text;
+  }
+  function telHref(phone) { var d = phone.replace(/\D/g, ''); return 'tel:' + (d.length === 9 ? '+420' : '+') + d; }
+  function meta(c) {
+    if (!c.phone && !c.url && !c.note) return '';
+    return '<div class="card__meta">' + (c.note || '') +
+      (c.phone ? '<a href="' + telHref(c.phone) + '">' + esc(c.phone) + '</a>' : '') +
+      (c.url ? '<a href="' + esc(c.url) + '" target="_blank" rel="noopener noreferrer">web ↗</a>' : '') + '</div>';
+  }
+  function soup(text) { return '<p class="soup"><span class="soup__label">Polévka</span><span class="soup__name">' + esc(text) + '</span></p>'; }
+  function dish(d) {
+    var price = formatPrice(d.price);
+    return '<li class="dish"><div class="dish__row"><span class="dish__name">' + esc(d.name) + '</span>' +
+      (price ? '<span class="dish__leader" aria-hidden="true"></span><span class="dish__price">' + price + '</span>' : '') +
+      '</div>' + (d.desc ? '<p class="dish__desc">' + esc(d.desc) + '</p>' : '') + '</li>';
+  }
+  function section(dishes, title, special) {
+    return '<section class="menu-section' + (special ? ' menu-section--special' : '') + '">' +
+      (title ? '<h3 class="menu-section__title">' + esc(title) + '</h3>' : '') +
+      '<ul class="dishes">' + dishes.map(dish).join('') + '</ul></section>';
+  }
+
+  /* ---------- Hlasování (components/vote-button.jsx) ---------- */
+  var me = 'Honza';
+  var votes = {};      // klíč restaurace → pole jmen
+  var ask = {};        // klíč → true, když se vyplňuje jméno
+  var draft = {};
+
+  function vote(key) {
+    var voters = votes[key] || [];
+    var hasVoted = me && voters.indexOf(me) !== -1;
+    var h = '<div class="vote" data-key="' + key + '"><div class="vote__head"><span>Chci jít</span>' +
+      (voters.length ? '<span class="vote__count" aria-label="Počet hlasů: ' + voters.length + '">' + voters.length + '</span>' : '') + '</div>';
+    if (voters.length) {
+      h += '<div class="vote__row">' + voters.map(function (v) {
+        return v === me
+          ? '<button class="chip chip--me" data-act="toggle" title="Klikni pro zrušení hlasu" aria-label="' + esc(v) + ' — to jsi ty, klikni pro zrušení hlasu">✓ ' + esc(v) + ' <span class="chip__x" aria-hidden="true">×</span></button>'
+          : '<span class="chip">' + esc(v) + '</span>';
+      }).join('') + '</div>';
+    }
+    if (ask[key]) {
+      h += '<form class="vote__form" data-act="setname"><input type="text" class="input" placeholder="Tvoje jméno" aria-label="Tvoje jméno" maxlength="20" value="' + esc(draft[key] || '') + '">' +
+        '<button type="submit" class="btn btn--solid">OK</button><button type="button" class="link-button" data-act="cancel">Zrušit</button></form>';
+    } else if (!hasVoted) {
+      h += '<div class="vote__row"><button class="btn" data-act="toggle">+ Chci jít</button>' +
+        (me ? '<button class="vote__as" data-act="rename">jako ' + esc(me) + '</button>' : '') + '</div>';
+    }
+    return h + '</div>';
+  }
+
+  /* ---------- Karta (components/restaurant-card.jsx, error-card, simple-restaurant, loader) ---------- */
+  function card(c) {
+    return '<article class="card' + (c.variant ? ' card--' + c.variant : '') + '" data-accent="' + (c.accent || c.key) + '"' + (c.key ? ' data-key="' + c.key + '"' : '') + '>' +
+      '<header class="card__head"><h2 class="card__name">' + esc(c.name) + '</h2>' + meta(c) + '</header>' +
+      '<div class="card__body">' + c.body + '</div>' +
+      (c.vote !== false && c.key ? '<footer class="card__foot" data-vote="' + c.key + '">' + vote(c.key) + '</footer>' : '') +
+      '</article>';
+  }
+  function errorCard(name, message, phone, url) {
+    var actions = (phone || url) ? '<div class="actions">' +
+      (phone ? '<a class="btn" href="tel:' + phone.replace(/\s/g, '') + '">Zavolat ' + esc(phone) + '</a>' : '') +
+      (url ? '<a class="btn" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">Otevřít web ↗</a>' : '') + '</div>' : '';
+    return card({name: name, variant: 'error', accent: 'none', vote: false,
+      body: '<p class="notice"><span class="notice__icon" aria-hidden="true">!</span><span>' + esc(message) + '</span></p>' + actions});
+  }
+  function simple(name, key) {
+    return card({name: name, key: key, variant: 'simple',
+      body: '<p class="notice"><span class="notice__icon" aria-hidden="true">i</span><span>Menu není k dispozici online.</span></p>'});
+  }
+  function loader() {
+    var line = '<div class="skeleton-line"><span class="skeleton"></span><span class="skeleton"></span></div>';
+    return '<article class="card card--loading" aria-busy="true" aria-live="polite"><header class="card__head"><span class="skeleton skeleton--title"></span><span class="sr-only">Načítám menu…</span></header>' +
+      '<div class="card__body" aria-hidden="true"><span class="skeleton skeleton--soup"></span>' + line + line + line + '</div></article>';
+  }
+
+  /* ---------- Ukázková data ---------- */
+  votes = {
+    racek: ['Jana', 'Petr'],
+    klub: ['Tomáš', 'Honza', 'Lucie'],
+    padthai: ['Marek'],
+    'stary-vietnam': ['Eva', 'Petr', 'Tomáš', 'Lucie']
+  };
+
+  var cards = [
+    function () { return card({name: 'Racek', key: 'racek', phone: '774 052 002', url: 'https://www.restauraceracek.cz/tydenni-menu/',
+      body: soup('Rajčatová s rýží 🍅') + section([
+        {name: 'Špagety aglio olio e peperoncino', price: '159,-'},
+        {name: 'Kuřecí prsa na grilu se sázeným vejcem, hranolky', price: '159,-'},
+        {name: 'Smažené tvarůžky, vařené brambory, tatarská omáčka', price: '175,-'},
+        {name: 'Hovězí guláš s houskovým knedlíkem', price: '169,-'}])}); },
+    function () { return card({name: 'U 3 opic', key: 'opice', phone: '774 959 555', url: 'https://www.u3opic.cz/denni-menu/',
+      body: soup('Hovězí vývar s nudlemi a zeleninou') + section([
+        {name: 'Svíčková na smetaně, houskový knedlík', price: '189,-'},
+        {name: 'Vepřový řízek, bramborový salát', price: '165,-'},
+        {name: 'Smažený sýr, vařené brambory, tatarská omáčka', price: '155,-'}])}); },
+    function () { return card({name: 'Klub cestovatelů', key: 'klub', phone: '774 048 589', url: 'https://www.klubcestovatelubrno.cz/denni-menu/',
+      body: soup('Hráškový krém s krutony (lepek, laktóza)') +
+        section([{name: 'Libanonské mezze – hommos, tabouleh, sambousek jibne, fatayer; pita chléb', price: '200,-'}], 'Týdenní nabídka', true) +
+        section([
+          {name: 'Smažený květák v trojobalu; hranolky, tatarská omáčka', price: '149,-'},
+          {name: 'India butter chicken – kuřecí kousky v jemně pikantní omáčce; rýže basmati', price: '154,-'},
+          {name: 'Kuřecí plátek se sýrem a rajčaty 🍅; americké brambory, zeleninový salátek', price: '159,-'}])}); },
+    function () { return card({name: 'Camel', key: 'camel', url: 'https://www.facebook.com/profile.php?id=61578163988783',
+      note: '<span class="card__updated">aktualizováno 22. 12. 2026</span>',
+      body: soup('Česnečka se sýrem a opečeným chlebem') + section([
+        {name: 'Falafel talíř, hummus, tahini, pita', price: '165,-'},
+        {name: 'Kuřecí shawarma, hranolky, česneková omáčka', price: '175,-'},
+        {name: 'Čočkové kari s kokosem, jasmínová rýže', price: '159,-'}]) +
+        '<form class="camel-footer" onsubmit="return false"><button type="submit" class="link-button">Aktualizovat menu</button></form>'}); },
+    function () { return card({name: 'Pad Thai', key: 'padthai', url: 'https://padthairestaurace.cz/denni-menu',
+      body: section([
+        {name: 'PAD MAMUANG', price: '249,-', desc: 'orestované kuřecí maso na ústřicové omáčce s kešu, paprika, fazolky, rajče, jasmínová rýže (6,8,14) 🍅'},
+        {name: 'PAD CHIMUANG', price: '249,-', desc: 'orestované skleněné nudle s hovězím masem, sójové klíčky, thajské bylinky (6)'}], 'Týdenní speciální nabídka', true) +
+        soup('TOM YAM KAI') + section([
+        {name: 'PAD THAI KUNG', price: '189,-', desc: 'orestované rýžové nudle s krevetami, zeleninou, tofu, arašídy, vejce, thajské bylinky (2,3,5,6)'},
+        {name: 'KENG KARI KAI', price: '189,-', desc: 'kuřecí maso na zeleném kari, kokosové mléko, bambus, houby, lilek, jasmínová rýže (7,8)'}])}); },
+    function () { return errorCard('Nepal', 'Menu pro dnešní den není dostupné', '774 184 422', 'https://nepalbrno.cz/NepalBrno/poledni.php'); },
+    function () { return simple('Starý Vietnam', 'stary-vietnam'); },
+    function () { return simple('Nový Vietnam', 'novy-vietnam'); },
+    function () { return simple('Kuchyňka', 'kuchynka'); }
+  ];
+
+  /* ---------- Vykreslení + interakce ---------- */
+  var grid = document.getElementById('grid');
+  document.getElementById('masthead').innerHTML = masthead();
+  function render() { grid.innerHTML = cards.map(function (f) { return f(); }).join(''); updateMe(); }
+  function updateMe() { document.getElementById('pv-me').textContent = me ? 'Přihlášen jako: ' + me : 'Jméno není uložené (localStorage prázdný)'; }
+  function rerenderVote(key) {
+    var foot = grid.querySelector('[data-vote="' + key + '"]');
+    if (foot) foot.innerHTML = vote(key);
+  }
+  function rerenderAllVotes() { Object.keys(votes).concat(['opice','novy-vietnam','kuchynka','camel','racek','klub','padthai','stary-vietnam']).filter(function (k, i, a) { return a.indexOf(k) === i; }).forEach(rerenderVote); }
+  function toggle(key, name) {
+    var list = votes[key] = votes[key] || [];
+    var i = list.indexOf(name);
+    if (i === -1) list.push(name); else list.splice(i, 1);
+    if (!list.length) delete votes[key];
+  }
+
+  grid.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-act]'); if (!b) return;
+    var key = b.closest('[data-vote]').getAttribute('data-vote');
+    var act = b.getAttribute('data-act');
+    if (act === 'toggle') { if (!me) ask[key] = true; else toggle(key, me); }
+    if (act === 'rename') { draft[key] = me; ask[key] = true; }
+    if (act === 'cancel') { ask[key] = false; }
+    rerenderVote(key);
+    var inp = grid.querySelector('[data-vote="' + key + '"] input'); if (inp) inp.focus();
+  });
+  grid.addEventListener('input', function (e) {
+    var f = e.target.closest('[data-vote]'); if (f && e.target.tagName === 'INPUT') draft[f.getAttribute('data-vote')] = e.target.value;
+  });
+  grid.addEventListener('submit', function (e) {
+    var f = e.target.closest('[data-vote]'); if (!f) return;
+    e.preventDefault();
+    var key = f.getAttribute('data-vote'), name = (draft[key] || '').trim();
+    if (!name) return;
+    me = name; ask[key] = false; draft[key] = '';
+    if ((votes[key] || []).indexOf(me) === -1) toggle(key, me);
+    updateMe(); rerenderAllVotes();
+  });
+
+  document.getElementById('pv-loading').addEventListener('click', function () {
+    grid.innerHTML = cards.slice(0, 6).map(loader).join('') + cards.slice(6).map(function (f) { return f(); }).join('');
+    setTimeout(render, 3500);
+  });
+  document.getElementById('pv-anon').addEventListener('click', function () { me = ''; Object.keys(ask).forEach(function (k) { ask[k] = false; }); updateMe(); rerenderAllVotes(); });
+
+  render();
+})();
+</script>
+</body>
+</html>

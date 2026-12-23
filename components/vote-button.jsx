@@ -41,60 +41,60 @@ export function VoteButton({restaurantKey, voters, toggleVote}) {
     }
 
     return (
-        <div className="mt-2 pt-2" style={{borderTop: '1px solid rgba(0,0,0,0.08)'}}>
+        <div className="vote">
+            <div className="vote__head">
+                <span>Chci jít</span>
+                {voters.length > 0 && <span className="vote__count" aria-label={`Počet hlasů: ${voters.length}`}>{voters.length}</span>}
+            </div>
+
             {voters.length > 0 && (
-                <div className="d-flex flex-wrap gap-1 mb-2">
+                <div className="vote__row">
                     {voters.map(voter => (
                         voter === name ? (
                             <button key={voter} onClick={handleVote} disabled={pending}
-                                    className="badge bg-success border-0"
-                                    style={{fontSize: '0.72rem', cursor: 'pointer'}}>
-                                ✓ {voter}
+                                    className="chip chip--me"
+                                    title="Klikni pro zrušení hlasu"
+                                    aria-label={`${voter} — to jsi ty, klikni pro zrušení hlasu`}>
+                                ✓ {voter} <span className="chip__x" aria-hidden="true">×</span>
                             </button>
                         ) : (
-                            <span key={voter}
-                                  className="badge bg-secondary bg-opacity-10 text-secondary"
-                                  style={{fontSize: '0.72rem'}}>
-                                {voter}
-                            </span>
+                            <span key={voter} className="chip">{voter}</span>
                         )
                     ))}
                 </div>
             )}
 
             {askName ? (
-                <form onSubmit={handleSetName} className="d-flex gap-1 align-items-center">
+                <form onSubmit={handleSetName} className="vote__form">
                     <input
                         type="text"
                         value={inputName}
                         onChange={e => setInputName(e.target.value)}
                         placeholder="Tvoje jméno"
-                        className="form-control form-control-sm"
-                        style={{maxWidth: '140px'}}
+                        aria-label="Tvoje jméno"
+                        className="input"
                         autoFocus
                         maxLength={20}
                     />
-                    <button type="submit" className="btn btn-sm btn-outline-success">OK</button>
-                    <button type="button" className="btn btn-sm btn-link text-muted p-0"
-                            onClick={() => setAskName(false)}>✕</button>
+                    <button type="submit" className="btn btn--solid">OK</button>
+                    <button type="button" className="link-button"
+                            onClick={() => setAskName(false)}>Zrušit</button>
                 </form>
             ) : !hasVoted ? (
-                <div className="d-flex align-items-center gap-2">
+                <div className="vote__row">
                     <button
                         onClick={handleVote}
                         disabled={pending}
-                        className="btn btn-sm btn-outline-secondary"
-                        style={{fontSize: '0.75rem'}}
+                        className="btn"
                     >
                         + Chci jít
                     </button>
                     {name && (
                         <button
-                            className="btn btn-link btn-sm p-0 text-muted opacity-50"
-                            style={{fontSize: '0.7rem'}}
+                            className="vote__as"
                             onClick={() => {setInputName(name); setAskName(true)}}
                         >
-                            {name}
+                            jako {name}
                         </button>
                     )}
                 </div>

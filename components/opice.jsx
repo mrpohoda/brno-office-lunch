@@ -4,7 +4,7 @@ import {decode} from "iconv-lite";
 import {markTomato} from "../utils/tomato";
 import {getCachedMenu} from "../utils/menuCache";
 import {ErrorCard} from "./error-card";
-import {VoteSection} from "./vote-section";
+import {RestaurantCard, Soup, MenuSection, Dish} from "./restaurant-card";
 
 async function getResult() {
   const urlOpice = 'https://www.u3opic.cz/denni-menu/';
@@ -53,22 +53,13 @@ export async function Opice() {
   if (result.dishes.length === 0) return <ErrorCard name="U 3 opic" message="Menu pro dnešní den není dostupné" phone="774 959 555" url="https://www.u3opic.cz/denni-menu/" />
 
   return (
-      <div className="col-md-6">
-        <div className="border-start border-3 border-primary ps-3 mb-4" style={{background: 'rgba(13,110,253,0.06)', borderRadius: '0 6px 6px 0', padding: '10px 10px 10px 12px'}}>
-          <div className="d-flex justify-content-between align-items-baseline mb-1">
-            <strong>U 3 opic</strong>
-            <span className="text-muted small">774 959 555 · <a href="https://www.u3opic.cz/denni-menu/" target="_blank" rel="noopener noreferrer">web</a></span>
-          </div>
-          <hr className="mt-0 mb-2" />
-          {result.polevka && <div className="text-muted small mb-2">Polévka: {result.polevka}</div>}
-          {result.dishes.map((dish, i) => (
-            <div key={i} className="d-flex justify-content-between gap-2 mb-1">
-              <span>{dish.name}</span>
-              <span className="text-nowrap flex-shrink-0">{dish.price}</span>
-            </div>
-          ))}
-          <VoteSection restaurantKey="opice" />
-        </div>
-      </div>
+      <RestaurantCard name="U 3 opic" restaurantKey="opice" phone="774 959 555" url="https://www.u3opic.cz/denni-menu/">
+          {result.polevka && <Soup>{result.polevka}</Soup>}
+          <MenuSection>
+            {result.dishes.map((dish, i) => (
+              <Dish key={i} name={dish.name} price={dish.price} />
+            ))}
+          </MenuSection>
+      </RestaurantCard>
   )
 }

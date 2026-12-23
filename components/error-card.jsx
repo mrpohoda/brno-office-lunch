@@ -1,16 +1,18 @@
+import {RestaurantCard} from './restaurant-card'
+
 export function ErrorCard({ name, message = 'Menu není dostupné', phone, url }) {
     return (
-        <div className="col-md-6">
-            <div className="border-start border-3 border-warning ps-3 mb-4 opacity-50">
-                <div className="d-flex justify-content-between align-items-baseline mb-1">
-                    <strong>{name}</strong>
-                    {phone && url && (
-                        <span className="text-muted small">{phone} · <a href={url} target="_blank" rel="noopener noreferrer">web</a></span>
-                    )}
+        <RestaurantCard name={name} variant="error" accent="none" vote={false}>
+            <p className="notice">
+                <span className="notice__icon" aria-hidden="true">!</span>
+                <span>{message}</span>
+            </p>
+            {(phone || url) && (
+                <div className="actions">
+                    {phone && <a className="btn" href={`tel:${phone.replace(/\s/g, '')}`}>Zavolat {phone}</a>}
+                    {url && <a className="btn" href={url} target="_blank" rel="noopener noreferrer">Otevřít web ↗</a>}
                 </div>
-                <hr className="mt-0 mb-2" />
-                <span className="text-muted small">{message}</span>
-            </div>
-        </div>
+            )}
+        </RestaurantCard>
     )
 }

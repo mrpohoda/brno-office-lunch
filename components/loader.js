@@ -1,17 +1,17 @@
+// Skeleton karty — fallback pro Suspense, dokud se menu načítá
 export function Loader () {
     return (
-        <div className="col-md-6">
-            <div className="card">
-                <div className="card-header">
-                    <div className="container">
-                        <div className="row justify-content-start">
-                            <div>
-                                Načítám...
-                            </div>
-                        </div>
-                    </div>
-                </div>
+        <article className="card card--loading" aria-busy="true" aria-live="polite">
+            <header className="card__head">
+                <span className="skeleton skeleton--title" />
+                <span className="sr-only">Načítám menu…</span>
+            </header>
+            <div className="card__body" aria-hidden="true">
+                <span className="skeleton skeleton--soup" />
+                <div className="skeleton-line"><span className="skeleton" /><span className="skeleton" /></div>
+                <div className="skeleton-line"><span className="skeleton" /><span className="skeleton" /></div>
+                <div className="skeleton-line"><span className="skeleton" /><span className="skeleton" /></div>
             </div>
-        </div>
+        </article>
     )
 }
