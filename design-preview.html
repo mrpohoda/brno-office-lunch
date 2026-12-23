@@ -224,21 +224,28 @@ a { color: inherit; }
 
 /* ---------- Mřížka karet ---------- */
 
+/* Sloupcový tok místo mřížky: karty se skládají shora dolů v rámci sloupce,
+   takže pod kratšími kartami nezůstávají prázdná místa. Čte se po sloupcích. */
 .grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.75rem;
-  align-items: start;
+  columns: 1;
+  column-gap: 1.75rem;
   /* místo pro tvrdé stíny karet */
   padding: 0 6px 6px 0;
 }
 
+.grid > * {
+  break-inside: avoid;
+  -webkit-column-break-inside: avoid;
+  margin-bottom: 1.75rem;
+}
+
 @media (min-width: 720px) {
-  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 1.75rem; }
+  .grid { columns: 2; column-gap: 1.75rem; }
+  .grid > * { margin-bottom: 2rem; }
 }
 
 @media (min-width: 1120px) {
-  .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .grid { columns: 3; }
 }
 
 /* ---------- Karta restaurace ---------- */
