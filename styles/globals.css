@@ -20,7 +20,6 @@
   --edge: #221c15;
   --line: #e4dac6;
   --line-strong: #cdbfa4;
-  --chip: #efe7d6;
   --brand: #c4391d;
   --on-brand: #ffffff;
   --soup-bg: #fbeecf;
@@ -45,7 +44,6 @@
     --edge: #f2ebdd;
     --line: #322d24;
     --line-strong: #4a4336;
-    --chip: #2c271f;
     --brand: #ef6a4c;
     --on-brand: #14120e;
     --soup-bg: #2e2612;
@@ -244,14 +242,6 @@ a { color: inherit; }
   border-radius: 14px;
   box-shadow: 5px 5px 0 var(--accent);
   overflow: hidden;
-  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
-}
-
-/* Hlasuju pro tuto restauraci → karta se „zvedne“ */
-.card:has(.chip--me) {
-  transform: translate(-2px, -2px);
-  box-shadow: 8px 8px 0 var(--accent);
-  background: color-mix(in srgb, var(--accent) 6%, var(--surface));
 }
 
 .card__head {
@@ -304,11 +294,6 @@ a { color: inherit; }
 .card__body {
   flex: 1;
   padding: 1rem 1.15rem 1.1rem;
-}
-
-.card__foot {
-  padding: 0.8rem 1.15rem 1rem;
-  border-top: 1.5px dashed var(--line-strong);
 }
 
 /* ---------- Menu: polévka, jídla, ceny ---------- */
@@ -499,8 +484,6 @@ a { color: inherit; }
 .btn:active { transform: translateY(1px); }
 .btn:disabled { opacity: 0.5; cursor: progress; }
 
-.btn--solid { background: var(--edge); color: var(--surface); }
-.btn--solid:hover { background: var(--accent); }
 
 .link-button {
   padding: 0.4rem 0;
@@ -537,93 +520,6 @@ a { color: inherit; }
 
 .camel-footer { margin-top: 0.75rem; }
 
-/* ---------- Hlasování „Chci jít“ ---------- */
-
-.vote {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-}
-
-.vote__head {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.68rem;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink-3);
-}
-
-.vote__count {
-  display: inline-grid;
-  place-items: center;
-  min-width: 1.35rem;
-  height: 1.35rem;
-  padding: 0 0.3rem;
-  border-radius: 999px;
-  background: var(--accent);
-  color: var(--on-accent);
-  font-size: 0.72rem;
-  letter-spacing: 0;
-}
-
-.vote__row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem 0.45rem;
-}
-
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  min-height: 1.9rem;
-  padding: 0 0.7rem;
-  border: 1.5px solid transparent;
-  border-radius: 999px;
-  background: var(--chip);
-  color: var(--ink);
-  font: inherit;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  line-height: 1;
-}
-
-button.chip { cursor: pointer; }
-
-.chip--me {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--on-accent);
-}
-
-.chip--me:hover { filter: brightness(1.08); }
-.chip--me:disabled { opacity: 0.6; cursor: progress; }
-.chip__x { opacity: 0.7; font-weight: 700; }
-.chip--me:hover .chip__x { opacity: 1; }
-
-.vote__empty { font-size: 0.875rem; color: var(--ink-3); }
-
-.vote__as {
-  padding: 0.4rem 0;
-  border: 0;
-  background: none;
-  color: var(--ink-3);
-  font: inherit;
-  font-size: 0.8125rem;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-
-.vote__as:hover { color: var(--ink); }
-
-.vote__form { display: flex; gap: 0.4rem; align-items: center; flex-wrap: wrap; }
-.vote__form .input { flex: 1 1 8rem; max-width: 14rem; }
-
 /* ---------- Patička ---------- */
 
 .footer {
@@ -639,10 +535,9 @@ button.chip { cursor: pointer; }
 @media (max-width: 480px) {
   .masthead { gap: 1rem; }
   .card__name { font-size: 1.4rem; }
-  .card__head, .card__body, .card__foot { padding-left: 1rem; padding-right: 1rem; }
+  .card__head, .card__body { padding-left: 1rem; padding-right: 1rem; }
   .btn { min-height: 2.75rem; }
   .input { min-height: 2.75rem; }
-  .chip { min-height: 2.1rem; }
   .card__meta a { padding: 0.35rem 0; }
 }
 

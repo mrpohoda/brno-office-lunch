@@ -1,5 +1,3 @@
-import {VoteSection} from './vote-section'
-
 // "149,-" / "149" → "149 Kč"; cokoli jiného necháme beze změny
 export function formatPrice(price) {
     if (price === undefined || price === null) return ''
@@ -24,9 +22,9 @@ export function CardMeta({phone, url, note}) {
     )
 }
 
-// Sdílená karta restaurace: záhlaví (název + kontakty), tělo s menu a patička s hlasováním.
-// `accent` určuje barvu karty (data-accent v CSS), `restaurantKey` klíč hlasování.
-export function RestaurantCard({name, restaurantKey, phone, url, note, variant, vote = true, accent, children}) {
+// Sdílená karta restaurace: záhlaví (název + kontakty) a tělo s menu.
+// `accent` určuje barvu karty (data-accent v CSS).
+export function RestaurantCard({name, restaurantKey, phone, url, note, variant, accent, children}) {
     return (
         <article className={`card${variant ? ` card--${variant}` : ''}`} data-accent={accent || restaurantKey}>
             <header className="card__head">
@@ -34,11 +32,6 @@ export function RestaurantCard({name, restaurantKey, phone, url, note, variant, 
                 <CardMeta phone={phone} url={url} note={note}/>
             </header>
             <div className="card__body">{children}</div>
-            {vote && restaurantKey && (
-                <footer className="card__foot">
-                    <VoteSection restaurantKey={restaurantKey}/>
-                </footer>
-            )}
         </article>
     )
 }

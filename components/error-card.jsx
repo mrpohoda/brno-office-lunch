@@ -2,7 +2,7 @@ import {RestaurantCard} from './restaurant-card'
 
 export function ErrorCard({ name, message = 'Menu není dostupné', phone, url }) {
     return (
-        <RestaurantCard name={name} variant="error" accent="none" vote={false}>
+        <RestaurantCard name={name} variant="error" accent="none">
             <p className="notice">
                 <span className="notice__icon" aria-hidden="true">!</span>
                 <span>{message}</span>
