@@ -2,7 +2,7 @@ import {loadData} from "../utils/load";
 import {markTomato} from "../utils/tomato";
 import {getCachedMenu} from "../utils/menuCache";
 import {ErrorCard} from "./error-card";
-import {VoteSection} from "./vote-section";
+import {RestaurantCard, Soup, MenuSection, Dish} from "./restaurant-card";
 
 
 async function getResult() {
@@ -49,42 +49,21 @@ export async function PadThai() {
   if (result.dishes.length === 0) return <ErrorCard name="Pad Thai" message="Menu pro dnešní den není dostupné" url="https://padthairestaurace.cz/denni-menu" />
 
   return (
-      <div className="col-md-6">
-        <div className="border-start border-3 border-info ps-3 mb-4" style={{background: 'rgba(13,202,240,0.07)', borderRadius: '0 6px 6px 0', padding: '10px 10px 10px 12px'}}>
-          <div className="d-flex justify-content-between align-items-baseline mb-1">
-            <strong>Pad Thai</strong>
-            <span className="text-muted small"><a href="https://padthairestaurace.cz/denni-menu" target="_blank" rel="noopener noreferrer">web</a></span>
-          </div>
-          <hr className="mt-0 mb-2" />
-
+      <RestaurantCard name="Pad Thai" restaurantKey="padthai" url="https://padthairestaurace.cz/denni-menu">
           {result.weeklySpecials.length > 0 && (
-            <div className="mb-3">
-              <div className="text-muted small fst-italic mb-1">Týdenní speciální nabídka</div>
+            <MenuSection title="Týdenní speciální nabídka" special>
               {result.weeklySpecials.map((dish, i) => (
-                <div key={i} className="mb-1">
-                  <div className="d-flex justify-content-between gap-2">
-                    <span>{dish.name}</span>
-                    <span className="text-nowrap flex-shrink-0">{dish.price}</span>
-                  </div>
-                  {dish.desc && <div className="text-muted small">{dish.desc}</div>}
-                </div>
+                <Dish key={i} name={dish.name} price={dish.price} desc={dish.desc} />
               ))}
-              <hr className="mt-2 mb-2" />
-            </div>
+            </MenuSection>
           )}
 
-          {result.polevka && <div className="text-muted small mb-2">Polévka: {result.polevka}</div>}
-          {result.dishes.map((dish, i) => (
-            <div key={i} className="mb-1">
-              <div className="d-flex justify-content-between gap-2">
-                <span>{dish.name}</span>
-                <span className="text-nowrap flex-shrink-0">{dish.price}</span>
-              </div>
-              {dish.desc && <div className="text-muted small">{dish.desc}</div>}
-            </div>
-          ))}
-          <VoteSection restaurantKey="padthai" />
-        </div>
-      </div>
+          {result.polevka && <Soup>{result.polevka}</Soup>}
+          <MenuSection>
+            {result.dishes.map((dish, i) => (
+              <Dish key={i} name={dish.name} price={dish.price} desc={dish.desc} />
+            ))}
+          </MenuSection>
+      </RestaurantCard>
   )
 }

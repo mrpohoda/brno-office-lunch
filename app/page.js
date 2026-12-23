@@ -1,4 +1,3 @@
-import 'bootstrap/dist/css/bootstrap.css'
 import {Racek} from "../components/racek";
 import {Opice} from "../components/opice";
 import {Klub} from "../components/klub";
@@ -6,6 +5,7 @@ import {Nepal} from "../components/nepal";
 import {PadThai} from "../components/padthai";
 import {Camel} from "../components/camel";
 import {SimpleRestaurant} from "../components/simple-restaurant";
+import {Masthead} from "../components/masthead";
 import {Suspense} from "react";
 import {Loader} from "../components/loader";
 
@@ -14,8 +14,9 @@ export const maxDuration = 60
 
 export default async function Home() {
     return (
-        <div className="container py-4">
-            <div className="row g-4">
+        <div className="page">
+            <Masthead />
+            <main className="grid">
                 <Suspense fallback={<Loader />}><Racek /></Suspense>
                 <Suspense fallback={<Loader />}><Opice /></Suspense>
                 <Suspense fallback={<Loader />}><Klub /></Suspense>
@@ -25,7 +26,10 @@ export default async function Home() {
                 <SimpleRestaurant name="Starý Vietnam" restaurantKey="stary-vietnam" />
                 <SimpleRestaurant name="Nový Vietnam" restaurantKey="novy-vietnam" />
                 <SimpleRestaurant name="Kuchyňka" restaurantKey="kuchynka" />
-            </div>
+            </main>
+            <footer className="footer">
+                Menu se automaticky stahují z webů restaurací a mohou obsahovat chyby — v případě pochybností zavolej.
+            </footer>
         </div>
     )
 }

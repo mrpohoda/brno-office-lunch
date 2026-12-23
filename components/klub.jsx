@@ -4,7 +4,7 @@ import {markTomato} from "../utils/tomato";
 import {normalize} from "../utils/normalize";
 import {getCachedMenu} from "../utils/menuCache";
 import {ErrorCard} from "./error-card";
-import {VoteSection} from "./vote-section";
+import {RestaurantCard, Soup, MenuSection, Dish} from "./restaurant-card";
 
 async function getResult() {
   const dayIndex = new Date().getDay() - 1;
@@ -58,28 +58,18 @@ export async function Klub() {
   if (result.dishes.length === 0) return <ErrorCard name="Klub cestovatelů" message="Menu pro dnešní den není dostupné" phone="774 048 589" url="https://www.klubcestovatelubrno.cz/denni-menu/" />
 
   return (
-      <div className="col-md-6">
-        <div className="border-start border-3 border-success ps-3 mb-4" style={{background: 'rgba(25,135,84,0.06)', borderRadius: '0 6px 6px 0', padding: '10px 10px 10px 12px'}}>
-          <div className="d-flex justify-content-between align-items-baseline mb-1">
-            <strong>Klub cestovatelů</strong>
-            <span className="text-muted small">774 048 589 · <a href="https://www.klubcestovatelubrno.cz/denni-menu/" target="_blank" rel="noopener noreferrer">web</a></span>
-          </div>
-          <hr className="mt-0 mb-2" />
-          {result.polevka && <div className="text-muted small mb-2">Polévka: {result.polevka}</div>}
+      <RestaurantCard name="Klub cestovatelů" restaurantKey="klub" phone="774 048 589" url="https://www.klubcestovatelubrno.cz/denni-menu/">
+          {result.polevka && <Soup>{result.polevka}</Soup>}
           {result.tydenNazev && (
-            <div className="d-flex justify-content-between gap-2 mb-1 text-muted fst-italic">
-              <span><small>Týdenní:</small> {result.tydenNazev}</span>
-              <span className="text-nowrap flex-shrink-0">{result.tydenCena}</span>
-            </div>
+            <MenuSection title="Týdenní nabídka" special>
+              <Dish name={result.tydenNazev} price={result.tydenCena} />
+            </MenuSection>
           )}
-          {result.dishes.map((dish, i) => (
-            <div key={i} className="d-flex justify-content-between gap-2 mb-1">
-              <span>{dish}</span>
-              <span className="text-nowrap flex-shrink-0">{['149,-', '154,-', '159,-'][i] ?? ''}</span>
-            </div>
-          ))}
-          <VoteSection restaurantKey="klub" />
-        </div>
-      </div>
+          <MenuSection>
+            {result.dishes.map((dish, i) => (
+              <Dish key={i} name={dish} price={['149,-', '154,-', '159,-'][i] ?? ''} />
+            ))}
+          </MenuSection>
+      </RestaurantCard>
   )
 }
